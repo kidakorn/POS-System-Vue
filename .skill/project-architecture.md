@@ -23,7 +23,7 @@
 | M02 Foundation | done |
 | M03 Auth & RBAC | done |
 | M04 Organization & Branches | done |
-| M05 Products & Categories | pending |
+| M05 Products & Categories | done |
 | M06 Inventory | pending |
 | M07 POS Terminal | pending |
 | M08 Checkout & Payments | pending |

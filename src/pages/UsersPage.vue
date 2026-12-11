@@ -125,10 +125,13 @@ async function save() {
 }
 
 async function toggleActive(user) {
+  const previous = user.isActive
+  user.isActive = !user.isActive
   try {
-    await usersApi.updateUser(user.id, { isActive: !user.isActive })
-    await loadUsers()
+    await usersApi.updateUser(user.id, { isActive: user.isActive })
+    toast.success('User updated')
   } catch (e) {
+    user.isActive = previous
     toast.error(e.response?.data?.message || 'Something went wrong')
   }
 }

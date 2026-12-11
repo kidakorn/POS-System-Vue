@@ -30,3 +30,5 @@ Prisma 7. App code stays JavaScript; Prisma 7 requires TypeScript config only.
 - Timestamps: `createdAt DateTime @default(now())`, `updatedAt DateTime @updatedAt`.
 - `@unique` on natural keys (email, code, slug).
 - Relation deletions: `onDelete: Cascade` for owned children, `SetNull` for optional references.
+- Multi-tenant models carry `organizationId` and scope every query by it (including update/delete).
+- Money fields use `Decimal @db.Decimal(10, 2)`; serialize to JSON as numbers via `Number(value)` in the service DTO.

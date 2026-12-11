@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import AppLayout from '@/layouts/AppLayout.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useUiStore } from '@/stores/ui'
 
 const routes = [
   {
@@ -34,6 +35,18 @@ const routes = [
         meta: { title: 'Branches', permission: 'branch.read' },
       },
       {
+        path: 'categories',
+        name: 'categories',
+        component: () => import('@/pages/CategoriesPage.vue'),
+        meta: { title: 'Categories', permission: 'category.read' },
+      },
+      {
+        path: 'products',
+        name: 'products',
+        component: () => import('@/pages/ProductsPage.vue'),
+        meta: { title: 'Products', permission: 'product.read' },
+      },
+      {
         path: 'organization',
         name: 'organization',
         component: () => import('@/pages/OrganizationPage.vue'),
@@ -62,6 +75,7 @@ const router = createRouter({
 
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
+  useUiStore().startNavigation()
 
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
     return { name: 'login', query: { redirect: to.fullPath } }
@@ -86,7 +100,12 @@ router.beforeEach(async (to) => {
 })
 
 router.afterEach((to) => {
+  useUiStore().endNavigation()
   document.title = to.meta.title ? `${to.meta.title} — POS` : 'POS'
+})
+
+router.onError(() => {
+  useUiStore().endNavigation()
 })
 
 export default router

@@ -56,6 +56,14 @@ const PERMISSIONS = [
   ['settings.manage', 'Manage settings'],
 ]
 
+const SAMPLE_CATEGORIES = [
+  ['Beverages', 'Drinks and refreshments'],
+  ['Food', 'Prepared food items'],
+  ['Snacks', 'Packaged snacks'],
+  ['Household', 'Home and cleaning products'],
+  ['Health & Beauty', 'Personal care products'],
+]
+
 const CASHIER_PERMISSIONS = [
   'dashboard.view',
   'sale.read',
@@ -77,6 +85,14 @@ async function main() {
     update: {},
     create: { organizationId: org.id, name: 'Main Branch', code: 'MAIN' },
   })
+
+  for (const [name, description] of SAMPLE_CATEGORIES) {
+    await prisma.category.upsert({
+      where: { organizationId_name: { organizationId: org.id, name } },
+      update: {},
+      create: { organizationId: org.id, name, description, status: 'active' },
+    })
+  }
 
   for (const [key, name] of PERMISSIONS) {
     await prisma.permission.upsert({
