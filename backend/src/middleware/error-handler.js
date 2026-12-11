@@ -50,6 +50,11 @@ export function errorHandler(err, req, res, next) {
     if (err.code === 'P2025') {
       return res.status(404).json({ message: 'Record not found' })
     }
+    if (err.code === 'P2003') {
+      return res
+        .status(409)
+        .json({ message: 'This record is referenced by other records and cannot be deleted' })
+    }
   }
 
   console.error(err)

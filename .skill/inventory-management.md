@@ -6,19 +6,25 @@
 - Sales reduce inventory; approved returns may increase it.
 - Stock transfers record both source and destination branches.
 
-## Movement types (planned)
-- `stock_in` (purchase received, adjustment in)
-- `stock_out` (sale, adjustment out, transfer out)
-- `transfer` (branch to branch)
+## Movement types
+- `stock_in` — receiving goods (increases stock).
+- `stock_out` — removing goods (decreases stock); blocked if balance would go negative.
+- `adjustment` — stocktake correction (sets an exact balance; delta can be +/-).
+- `transfer` — branch-to-branch (M10, not yet implemented).
 
-## Entities (planned for M06)
-- `inventories` — current balance per product (+ variant) per branch.
-- `stock_movements` — immutable history with quantity, type, reference, and actor.
-- `stock_transfers` / `stock_transfer_items` — transfers between branches.
+## Entities (implemented in M06)
+- `Inventory` — current balance per product per branch (`@@unique([branchId, productId])`).
+- `StockMovement` — immutable history: `type`, signed `quantity` (delta), `balanceAfter`, `note`, `performedById`.
 
 ## Consistency
-- Wrap balance update + movement insert in a single DB transaction.
-- Use the movement as the source of truth; compute/verify the balance from movements.
+- Wrap balance update + movement insert in a single `prisma.$transaction` (interactive).
+- `stock_out` that would make balance negative throws `HttpError(400, 'Insufficient stock')` (rolls back).
+- Validate branch/product belong to the same `organizationId` before recording.
 
-## Low stock
-- Products can define a per-branch `lowStockThreshold` for alerts on the dashboard.
+## API (all require `requireAuth` + `requirePermission`)
+- `GET /inventory?branchId=&search=` — balances (`inventory.read`).
+- `GET /inventory/movements?branchId=&productId=&type=&limit=` — history (`inventory.read`).
+- `POST /inventory/movements` — `{ branchId, productId, type, quantity, note }` (`inventory.adjust`).
+
+## Low stock (not yet implemented)
+- Deferred: per-branch `lowStockThreshold` for dashboard alerts.

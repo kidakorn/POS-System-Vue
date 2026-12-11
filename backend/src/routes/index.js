@@ -3,6 +3,7 @@ import { Router } from 'express'
 import authRoutes from './auth.js'
 import branchesRoutes from './branches.js'
 import categoriesRoutes from './categories.js'
+import inventoryRoutes from './inventory.js'
 import organizationRoutes from './organization.js'
 import permissionsRoutes from './permissions.js'
 import productsRoutes from './products.js'
@@ -21,6 +22,7 @@ router.use('/roles', rolesRoutes)
 router.use('/permissions', permissionsRoutes)
 router.use('/branches', branchesRoutes)
 router.use('/categories', categoriesRoutes)
+router.use('/inventory', inventoryRoutes)
 router.use('/products', productsRoutes)
 router.use('/organization', organizationRoutes)
 

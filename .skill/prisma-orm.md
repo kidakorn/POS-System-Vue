@@ -25,6 +25,8 @@ Prisma 7. App code stays JavaScript; Prisma 7 requires TypeScript config only.
 - Migrate: `npx prisma migrate dev --name <name>`
 - Seed: `npx prisma db seed`
 
+> Gotcha: `migrate dev` does not reliably regenerate the client here — always run `npx prisma generate` explicitly after changing the schema, and restart the server (tsx) so it picks up the new client.
+
 ## Conventions
 - IDs use `cuid()`.
 - Timestamps: `createdAt DateTime @default(now())`, `updatedAt DateTime @updatedAt`.

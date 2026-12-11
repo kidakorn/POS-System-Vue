@@ -24,7 +24,7 @@
 | M03 Auth & RBAC | done |
 | M04 Organization & Branches | done |
 | M05 Products & Categories | done |
-| M06 Inventory | pending |
+| M06 Inventory | done |
 | M07 POS Terminal | pending |
 | M08 Checkout & Payments | pending |
 | M09 Sales | pending |

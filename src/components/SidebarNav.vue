@@ -27,7 +27,7 @@ const navItems = [
   { label: 'POS Terminal', icon: ShoppingCart, to: null },
   { label: 'Products', icon: Package, to: '/products', permission: 'product.read' },
   { label: 'Categories', icon: Tags, to: '/categories', permission: 'category.read' },
-  { label: 'Inventory', icon: Boxes, to: null },
+  { label: 'Inventory', icon: Boxes, to: '/inventory', permission: 'inventory.read' },
   { label: 'Sales', icon: ReceiptText, to: null },
   { label: 'Customers', icon: Users, to: null },
   { label: 'Reports', icon: BarChart3, to: null },

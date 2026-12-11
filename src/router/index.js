@@ -41,6 +41,12 @@ const routes = [
         meta: { title: 'Categories', permission: 'category.read' },
       },
       {
+        path: 'inventory',
+        name: 'inventory',
+        component: () => import('@/pages/InventoryPage.vue'),
+        meta: { title: 'Inventory', permission: 'inventory.read' },
+      },
+      {
         path: 'products',
         name: 'products',
         component: () => import('@/pages/ProductsPage.vue'),

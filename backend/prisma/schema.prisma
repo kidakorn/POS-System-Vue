@@ -14,11 +14,13 @@ model Organization {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  branches   Branch[]
-  users      User[]
-  roles      Role[]
-  categories Category[]
-  products   Product[]
+  branches       Branch[]
+  users          User[]
+  roles          Role[]
+  categories     Category[]
+  products       Product[]
+  inventories    Inventory[]
+  stockMovements StockMovement[]
 }
 
 model Branch {
@@ -33,6 +35,8 @@ model Branch {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   userBranches UserBranch[]
+  inventories    Inventory[]
+  stockMovements StockMovement[]
 
   @@index([organizationId])
 }
@@ -50,6 +54,7 @@ model User {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   userRoles    UserRole[]
   userBranches UserBranch[]
+  stockMovements StockMovement[]
 
   @@index([organizationId])
 }
@@ -145,7 +150,50 @@ model Product {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   category     Category?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  inventories    Inventory[]
+  stockMovements StockMovement[]
 
   @@index([organizationId])
   @@index([categoryId])
+}
+
+model Inventory {
+  id             String   @id @default(cuid())
+  organizationId String
+  branchId       String
+  productId      String
+  quantity       Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  product      Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, productId])
+  @@index([organizationId])
+  @@index([productId])
+}
+
+model StockMovement {
+  id             String   @id @default(cuid())
+  organizationId String
+  branchId       String
+  productId      String
+  type           String
+  quantity       Int
+  balanceAfter   Int
+  note           String?
+  performedById  String
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  product      Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  performedBy  User         @relation(fields: [performedById], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@index([branchId, productId])
+  @@index([productId])
+  @@index([performedById])
 }
