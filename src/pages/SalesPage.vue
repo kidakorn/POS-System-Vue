@@ -56,7 +56,8 @@ const processing = ref(false)
 const STATUS_LABELS = { completed: 'Completed', cancelled: 'Cancelled', refunded: 'Refunded' }
 
 function money(value) {
-  return Number(value).toFixed(2)
+  const n = Number(value)
+  return Number.isFinite(n) ? n.toFixed(2) : '0.00'
 }
 
 function formatDate(value) {
@@ -90,9 +91,13 @@ async function loadBranches() {
   branches.value = await branchesApi.listBranches()
 }
 
-function openView(sale) {
-  viewSale.value = sale
-  viewOpen.value = true
+async function openView(sale) {
+  try {
+    viewSale.value = await salesApi.getSale(sale.id)
+    viewOpen.value = true
+  } catch (e) {
+    toast.error(e.response?.data?.message || 'Something went wrong')
+  }
 }
 
 function askCancel(sale) {

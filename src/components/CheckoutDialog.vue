@@ -45,7 +45,8 @@ function round2(value) {
 }
 
 function money(value) {
-  return Number(value).toFixed(2)
+  const n = Number(value)
+  return Number.isFinite(n) ? n.toFixed(2) : '0.00'
 }
 
 const paid = computed(() => round2(payments.value.reduce((sum, p) => sum + p.amount, 0)))

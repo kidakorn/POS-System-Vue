@@ -41,6 +41,14 @@ test('sales: list sales and cancel a sale', async ({ page, request }) => {
     const row = page.locator('tbody tr').filter({ hasText: sale.saleNumber })
     await expect(row).toBeVisible()
 
+    // view the sale detail (should show items + totals, not NaN)
+    await row.getByRole('button').first().click()
+    await page.getByRole('menuitem', { name: 'View / Reprint' }).click()
+    await expect(page.getByRole('heading', { name: 'Receipt' })).toBeVisible()
+    await expect(page.getByRole('dialog').getByText('E2E Sale Product')).toBeVisible()
+    await expect(page.getByRole('dialog').getByText('NaN')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Close' }).first().click()
+
     // cancel it via the row menu + confirm dialog
     await row.getByRole('button').first().click()
     await page.getByRole('menuitem', { name: 'Cancel sale' }).click()

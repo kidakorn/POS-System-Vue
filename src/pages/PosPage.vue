@@ -37,7 +37,8 @@ const receiptOpen = ref(false)
 const lastSale = ref(null)
 
 function money(value) {
-  return Number(value).toFixed(2)
+  const n = Number(value)
+  return Number.isFinite(n) ? n.toFixed(2) : '0.00'
 }
 
 async function loadBranches() {

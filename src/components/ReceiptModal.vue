@@ -19,7 +19,8 @@ const props = defineProps({
 const emit = defineEmits(['update:open'])
 
 function money(value) {
-  return Number(value).toFixed(2)
+  const n = Number(value)
+  return Number.isFinite(n) ? n.toFixed(2) : '0.00'
 }
 
 function dateTime(value) {
