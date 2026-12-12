@@ -26,6 +26,7 @@ function toMovementDto(movement) {
     quantity: movement.quantity,
     balanceAfter: movement.balanceAfter,
     note: movement.note,
+    reference: movement.reference,
     performedBy: movement.performedBy.name,
     createdAt: movement.createdAt,
   }

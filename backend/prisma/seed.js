@@ -64,6 +64,14 @@ const SAMPLE_CATEGORIES = [
   ['Health & Beauty', 'Personal care products'],
 ]
 
+const SAMPLE_PAYMENT_METHODS = [
+  ['Cash', 'cash'],
+  ['Credit Card', 'card'],
+  ['Debit Card', 'card'],
+  ['Bank Transfer', 'bank_transfer'],
+  ['QR Payment', 'qr'],
+]
+
 const CASHIER_PERMISSIONS = [
   'dashboard.view',
   'sale.read',
@@ -91,6 +99,14 @@ async function main() {
       where: { organizationId_name: { organizationId: org.id, name } },
       update: {},
       create: { organizationId: org.id, name, description, status: 'active' },
+    })
+  }
+
+  for (const [name, type] of SAMPLE_PAYMENT_METHODS) {
+    await prisma.paymentMethod.upsert({
+      where: { organizationId_name: { organizationId: org.id, name } },
+      update: {},
+      create: { organizationId: org.id, name, type, isActive: true },
     })
   }
 

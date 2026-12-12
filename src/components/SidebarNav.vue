@@ -24,7 +24,7 @@ const auth = useAuthStore()
 
 const navItems = [
   { label: 'Dashboard', icon: LayoutDashboard, to: '/' },
-  { label: 'POS Terminal', icon: ShoppingCart, to: null },
+  { label: 'POS Terminal', icon: ShoppingCart, to: '/pos', permission: 'sale.create' },
   { label: 'Products', icon: Package, to: '/products', permission: 'product.read' },
   { label: 'Categories', icon: Tags, to: '/categories', permission: 'category.read' },
   { label: 'Inventory', icon: Boxes, to: '/inventory', permission: 'inventory.read' },

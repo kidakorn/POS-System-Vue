@@ -25,8 +25,8 @@
 | M04 Organization & Branches | done |
 | M05 Products & Categories | done |
 | M06 Inventory | done |
-| M07 POS Terminal | pending |
-| M08 Checkout & Payments | pending |
+| M07 POS Terminal | done |
+| M08 Checkout & Payments | done |
 | M09 Sales | pending |
 | M10 Operations | pending |
 | M11 Reports & Dashboard | pending |
