@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
-import { Minus, Plus, Search, ShoppingCart, Trash2 } from '@lucide/vue'
+import { Image as ImageIcon, Minus, Plus, Search, ShoppingCart, Trash2 } from '@lucide/vue'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -37,6 +37,10 @@ const lastSale = ref(null)
 
 function money(value) {
   return Number(value).toFixed(2)
+}
+
+function formatDateTime(value) {
+  return value ? new Date(value).toLocaleString() : ''
 }
 
 async function loadBranches() {
@@ -161,15 +165,26 @@ onMounted(() => {
             v-for="product in products"
             :key="product.id"
             type="button"
-            class="flex flex-col gap-1 rounded-md border p-3 text-left transition-colors hover:bg-accent"
+            class="flex flex-col gap-2 overflow-hidden rounded-md border p-3 text-left transition-colors hover:bg-accent"
             @click="addProduct(product)"
           >
+            <div
+              class="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded bg-muted"
+            >
+              <img
+                v-if="product.image"
+                :src="product.image"
+                :alt="product.name"
+                class="h-full w-full object-cover"
+              />
+              <ImageIcon v-else class="size-8 text-muted-foreground" />
+            </div>
             <div class="flex items-start justify-between gap-2">
               <span class="font-medium leading-tight">{{ product.name }}</span>
               <Badge v-if="stockFor(product.id) <= 0" variant="destructive">Out</Badge>
             </div>
             <span class="text-xs text-muted-foreground">{{ product.sku }}</span>
-            <div class="mt-1 flex items-center justify-between">
+            <div class="flex items-center justify-between">
               <span class="font-semibold">{{ money(product.sellingPrice) }}</span>
               <span class="text-xs text-muted-foreground">Stock: {{ stockFor(product.id) }}</span>
             </div>
@@ -264,4 +279,42 @@ onMounted(() => {
 
     <ReceiptModal v-model:open="receiptOpen" :sale="lastSale" />
   </div>
+
+  <!-- Print-only receipt (hidden on screen, shown when printing) -->
+  <Teleport to="body">
+    <div v-if="lastSale" class="receipt-print">
+      <div class="text-center font-semibold">POS System</div>
+      <div class="text-center">Receipt No: {{ lastSale.saleNumber }}</div>
+      <div class="text-center text-xs">{{ formatDateTime(lastSale.createdAt) }}</div>
+      <div class="my-2 border-t border-dashed border-black"></div>
+      <div>Branch: {{ lastSale.branchName }}</div>
+      <div>Cashier: {{ lastSale.cashier }}</div>
+      <div class="my-2 border-t border-dashed border-black"></div>
+      <div v-for="item in lastSale.items" :key="item.productId" class="mb-1">
+        <div>{{ item.productName }}</div>
+        <div class="flex justify-between text-xs">
+          <span>{{ item.quantity }} x {{ money(item.price) }}</span>
+          <span>{{ money(item.total) }}</span>
+        </div>
+      </div>
+      <div class="my-2 border-t border-dashed border-black"></div>
+      <div class="flex justify-between">
+        <span>Subtotal</span>
+        <span>{{ money(lastSale.subtotal) }}</span>
+      </div>
+      <div class="flex justify-between">
+        <span>Tax</span>
+        <span>{{ money(lastSale.taxTotal) }}</span>
+      </div>
+      <div class="flex justify-between font-semibold">
+        <span>Total</span>
+        <span>{{ money(lastSale.total) }}</span>
+      </div>
+      <div class="my-2 border-t border-dashed border-black"></div>
+      <div v-for="(p, index) in lastSale.payments" :key="index" class="flex justify-between">
+        <span>{{ p.paymentMethodName }}</span>
+        <span>{{ money(p.amount) }}</span>
+      </div>
+    </div>
+  </Teleport>
 </template>

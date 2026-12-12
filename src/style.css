@@ -126,19 +126,28 @@
   }
 }
 
-/* Print only the receipt area (hide the rest of the app). */
+/* Print-only receipt area (rendered outside the app via Teleport). */
+.receipt-print {
+  display: none;
+}
+
 @media print {
-  body * {
-    visibility: hidden;
+  @page {
+    size: 80mm auto;
+    margin: 0;
   }
-  .receipt-printable,
-  .receipt-printable * {
-    visibility: visible;
+  #app,
+  [data-slot="dialog-overlay"],
+  [data-slot="dialog-content"],
+  [data-sonner-toaster] {
+    display: none !important;
   }
-  .receipt-printable {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
+  .receipt-print {
+    display: block !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #000;
+    padding: 4mm 2mm;
   }
 }
