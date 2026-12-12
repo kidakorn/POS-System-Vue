@@ -20,3 +20,7 @@ export const createSaleSchema = z.object({
     .min(1),
   note: z.string().optional().nullable(),
 })
+
+export const returnSaleSchema = z.object({
+  reason: z.string().optional().nullable(),
+})

@@ -27,5 +27,12 @@
 - Checkout endpoint `POST /sales` (permission `sale.create`): validates products are active, snapshots price/tax from the DB, requires payments sum == total, then in one `prisma.$transaction` creates sale + items + payments AND reduces inventory (StockMovement `stock_out` with `reference` = saleNumber).
 - Cart is client-side (Pinia `stores/cart.js`); POS page at `/pos`.
 
+## Implemented in M09
+- `SaleReturn` + `SaleReturnItem` (full-sale return).
+- `GET /sales` (history, filters branch/search/status), `GET /sales/:id` (detail) — permission `sale.read`.
+- `POST /sales/:id/cancel` (void + revert stock, status `cancelled`) — `sale.cancel`.
+- `POST /sales/:id/return` (full refund + revert stock + SaleReturn, status `refunded`) — `sale.refund`.
+- Sales page at `/sales`; receipt reprint via shared `ReceiptPrint` component.
+
 ## Consistency
 - Checkout = create sale + sale_items + payments + reduce inventory in one transaction.

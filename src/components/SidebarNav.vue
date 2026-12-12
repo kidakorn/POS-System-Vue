@@ -28,7 +28,7 @@ const navItems = [
   { label: 'Products', icon: Package, to: '/products', permission: 'product.read' },
   { label: 'Categories', icon: Tags, to: '/categories', permission: 'category.read' },
   { label: 'Inventory', icon: Boxes, to: '/inventory', permission: 'inventory.read' },
-  { label: 'Sales', icon: ReceiptText, to: null },
+  { label: 'Sales', icon: ReceiptText, to: '/sales', permission: 'sale.read' },
   { label: 'Customers', icon: Users, to: null },
   { label: 'Reports', icon: BarChart3, to: null },
   { label: 'Users', icon: CircleUser, to: '/users', permission: 'user.read' },

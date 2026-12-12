@@ -23,6 +23,7 @@ model Organization {
   stockMovements StockMovement[]
   paymentMethods PaymentMethod[]
   sales          Sale[]
+  saleReturns    SaleReturn[]
 }
 
 model Branch {
@@ -59,6 +60,7 @@ model User {
   userBranches UserBranch[]
   stockMovements StockMovement[]
   sales          Sale[]
+  saleReturns    SaleReturn[]
 
   @@index([organizationId])
 }
@@ -157,6 +159,7 @@ model Product {
   inventories    Inventory[]
   stockMovements StockMovement[]
   saleItems      SaleItem[]
+  saleReturnItems SaleReturnItem[]
 
   @@index([organizationId])
   @@index([categoryId])
@@ -240,6 +243,7 @@ model Sale {
   user         User         @relation(fields: [userId], references: [id], onDelete: Restrict)
   items        SaleItem[]
   payments     Payment[]
+  returns      SaleReturn[]
 
   @@index([organizationId])
   @@index([branchId])
@@ -278,4 +282,38 @@ model Payment {
 
   @@index([saleId])
   @@index([paymentMethodId])
+}
+
+model SaleReturn {
+  id             String   @id @default(cuid())
+  organizationId String
+  saleId         String
+  total          Decimal  @db.Decimal(10, 2)
+  reason         String?
+  performedById  String
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  sale         Sale         @relation(fields: [saleId], references: [id], onDelete: Restrict)
+  performedBy  User         @relation(fields: [performedById], references: [id], onDelete: Restrict)
+  items        SaleReturnItem[]
+
+  @@index([organizationId])
+  @@index([saleId])
+}
+
+model SaleReturnItem {
+  id          String   @id @default(cuid())
+  returnId    String
+  productId   String
+  productName String
+  quantity    Int
+  price       Decimal  @db.Decimal(10, 2)
+  total       Decimal  @db.Decimal(10, 2)
+
+  saleReturn SaleReturn @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  product    Product    @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([returnId])
+  @@index([productId])
 }

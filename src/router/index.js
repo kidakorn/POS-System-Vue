@@ -23,6 +23,12 @@ const routes = [
         meta: { title: 'POS Terminal', permission: 'sale.create' },
       },
       {
+        path: 'sales',
+        name: 'sales',
+        component: () => import('@/pages/SalesPage.vue'),
+        meta: { title: 'Sales', permission: 'sale.read' },
+      },
+      {
         path: 'users',
         name: 'users',
         component: () => import('@/pages/UsersPage.vue'),

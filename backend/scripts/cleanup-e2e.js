@@ -13,8 +13,11 @@ async function main() {
       where: { items: { some: { productId: { in: productIds } } } },
       select: { id: true },
     })
-    for (const sale of sales) {
-      await prisma.sale.delete({ where: { id: sale.id } })
+    const saleIds = sales.map((s) => s.id)
+
+    if (saleIds.length) {
+      await prisma.saleReturn.deleteMany({ where: { saleId: { in: saleIds } } })
+      await prisma.sale.deleteMany({ where: { id: { in: saleIds } } })
     }
     await prisma.product.deleteMany({ where: { id: { in: productIds } } })
   }

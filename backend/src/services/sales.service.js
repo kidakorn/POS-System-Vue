@@ -174,3 +174,178 @@ export async function checkout(organizationId, userId, { branchId, items, paymen
 
   return toSaleDto(sale)
 }
+
+function toSaleSummaryDto(sale) {
+  return {
+    id: sale.id,
+    saleNumber: sale.saleNumber,
+    branchName: sale.branch.name,
+    cashier: sale.user.name,
+    total: Number(sale.total),
+    itemCount: sale.items.reduce((sum, item) => sum + item.quantity, 0),
+    status: sale.status,
+    createdAt: sale.createdAt,
+  }
+}
+
+function toSaleReturnDto(saleReturn) {
+  return {
+    id: saleReturn.id,
+    saleId: saleReturn.saleId,
+    saleNumber: saleReturn.sale.saleNumber,
+    total: Number(saleReturn.total),
+    reason: saleReturn.reason,
+    performedBy: saleReturn.performedBy.name,
+    items: saleReturn.items.map((item) => ({
+      productId: item.productId,
+      productName: item.productName,
+      quantity: item.quantity,
+      price: Number(item.price),
+      total: Number(item.total),
+    })),
+    createdAt: saleReturn.createdAt,
+  }
+}
+
+export async function listSales(organizationId, { branchId, search, status, limit }) {
+  const sales = await prisma.sale.findMany({
+    where: {
+      organizationId,
+      ...(branchId ? { branchId } : {}),
+      ...(status ? { status } : {}),
+      ...(search ? { saleNumber: { contains: search, mode: 'insensitive' } } : {}),
+    },
+    include: { branch: true, user: true, items: true },
+    orderBy: { createdAt: 'desc' },
+    take: limit,
+  })
+
+  return sales.map(toSaleSummaryDto)
+}
+
+export async function getSale(id, organizationId) {
+  const sale = await prisma.sale.findFirst({
+    where: { id, organizationId },
+    include: {
+      items: true,
+      payments: { include: { paymentMethod: true } },
+      branch: true,
+      user: true,
+    },
+  })
+
+  if (!sale) throw new HttpError(404, 'Sale not found')
+
+  return toSaleDto(sale)
+}
+
+async function revertStock(tx, { organizationId, branchId, userId, sale, note }) {
+  for (const item of sale.items) {
+    const inventory = await tx.inventory.upsert({
+      where: { branchId_productId: { branchId, productId: item.productId } },
+      update: {},
+      create: { organizationId, branchId, productId: item.productId, quantity: 0 },
+    })
+
+    const newQuantity = inventory.quantity + item.quantity
+    await tx.inventory.update({ where: { id: inventory.id }, data: { quantity: newQuantity } })
+
+    await tx.stockMovement.create({
+      data: {
+        organizationId,
+        branchId,
+        productId: item.productId,
+        type: 'stock_in',
+        quantity: item.quantity,
+        balanceAfter: newQuantity,
+        reference: sale.saleNumber,
+        note,
+        performedById: userId,
+      },
+    })
+  }
+}
+
+export async function cancelSale(id, organizationId, userId) {
+  const sale = await prisma.sale.findFirst({
+    where: { id, organizationId },
+    include: { items: true },
+  })
+
+  if (!sale) throw new HttpError(404, 'Sale not found')
+  if (sale.status !== 'completed') {
+    throw new HttpError(400, 'Only completed sales can be cancelled')
+  }
+
+  const updated = await prisma.$transaction(async (tx) => {
+    await tx.sale.update({ where: { id: sale.id }, data: { status: 'cancelled' } })
+    await revertStock(tx, {
+      organizationId,
+      branchId: sale.branchId,
+      userId,
+      sale,
+      note: 'Sale cancelled',
+    })
+
+    return tx.sale.findUnique({
+      where: { id: sale.id },
+      include: {
+        items: true,
+        payments: { include: { paymentMethod: true } },
+        branch: true,
+        user: true,
+      },
+    })
+  })
+
+  return toSaleDto(updated)
+}
+
+export async function returnSale(id, organizationId, userId, { reason }) {
+  const sale = await prisma.sale.findFirst({
+    where: { id, organizationId },
+    include: { items: true },
+  })
+
+  if (!sale) throw new HttpError(404, 'Sale not found')
+  if (sale.status !== 'completed') {
+    throw new HttpError(400, 'Only completed sales can be returned')
+  }
+
+  const saleReturn = await prisma.$transaction(async (tx) => {
+    const created = await tx.saleReturn.create({
+      data: {
+        organizationId,
+        saleId: sale.id,
+        total: sale.total,
+        reason,
+        performedById: userId,
+        items: {
+          create: sale.items.map((item) => ({
+            productId: item.productId,
+            productName: item.productName,
+            quantity: item.quantity,
+            price: item.price,
+            total: item.total,
+          })),
+        },
+      },
+    })
+
+    await tx.sale.update({ where: { id: sale.id }, data: { status: 'refunded' } })
+    await revertStock(tx, {
+      organizationId,
+      branchId: sale.branchId,
+      userId,
+      sale,
+      note: 'Sale returned',
+    })
+
+    return tx.saleReturn.findUnique({
+      where: { id: created.id },
+      include: { sale: true, items: true, performedBy: true },
+    })
+  })
+
+  return toSaleReturnDto(saleReturn)
+}

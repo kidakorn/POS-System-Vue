@@ -38,7 +38,7 @@ function onConfirm() {
       <DialogFooter>
         <Button variant="outline" :disabled="loading" @click="onOpenChange(false)">Cancel</Button>
         <Button variant="destructive" :disabled="loading" @click="onConfirm">
-          {{ loading ? 'Deleting…' : confirmText }}
+          {{ loading ? 'Processing…' : confirmText }}
         </Button>
       </DialogFooter>
     </DialogContent>

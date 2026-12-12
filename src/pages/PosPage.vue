@@ -17,6 +17,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import CheckoutDialog from '@/components/CheckoutDialog.vue'
 import ReceiptModal from '@/components/ReceiptModal.vue'
+import ReceiptPrint from '@/components/ReceiptPrint.vue'
 import * as branchesApi from '@/services/branches'
 import * as inventoryApi from '@/services/inventory'
 import * as productsApi from '@/services/products'
@@ -37,10 +38,6 @@ const lastSale = ref(null)
 
 function money(value) {
   return Number(value).toFixed(2)
-}
-
-function formatDateTime(value) {
-  return value ? new Date(value).toLocaleString() : ''
 }
 
 async function loadBranches() {
@@ -280,41 +277,5 @@ onMounted(() => {
     <ReceiptModal v-model:open="receiptOpen" :sale="lastSale" />
   </div>
 
-  <!-- Print-only receipt (hidden on screen, shown when printing) -->
-  <Teleport to="body">
-    <div v-if="lastSale" class="receipt-print">
-      <div class="text-center font-semibold">POS System</div>
-      <div class="text-center">Receipt No: {{ lastSale.saleNumber }}</div>
-      <div class="text-center text-xs">{{ formatDateTime(lastSale.createdAt) }}</div>
-      <div class="my-2 border-t border-dashed border-black"></div>
-      <div>Branch: {{ lastSale.branchName }}</div>
-      <div>Cashier: {{ lastSale.cashier }}</div>
-      <div class="my-2 border-t border-dashed border-black"></div>
-      <div v-for="item in lastSale.items" :key="item.productId" class="mb-1">
-        <div>{{ item.productName }}</div>
-        <div class="flex justify-between text-xs">
-          <span>{{ item.quantity }} x {{ money(item.price) }}</span>
-          <span>{{ money(item.total) }}</span>
-        </div>
-      </div>
-      <div class="my-2 border-t border-dashed border-black"></div>
-      <div class="flex justify-between">
-        <span>Subtotal</span>
-        <span>{{ money(lastSale.subtotal) }}</span>
-      </div>
-      <div class="flex justify-between">
-        <span>Tax</span>
-        <span>{{ money(lastSale.taxTotal) }}</span>
-      </div>
-      <div class="flex justify-between font-semibold">
-        <span>Total</span>
-        <span>{{ money(lastSale.total) }}</span>
-      </div>
-      <div class="my-2 border-t border-dashed border-black"></div>
-      <div v-for="(p, index) in lastSale.payments" :key="index" class="flex justify-between">
-        <span>{{ p.paymentMethodName }}</span>
-        <span>{{ money(p.amount) }}</span>
-      </div>
-    </div>
-  </Teleport>
+  <ReceiptPrint :sale="lastSale" />
 </template>
