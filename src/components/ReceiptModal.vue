@@ -1,7 +1,6 @@
 <script setup>
 import { Printer } from '@lucide/vue'
 
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -25,6 +24,10 @@ function money(value) {
 
 function dateTime(value) {
   return value ? new Date(value).toLocaleString() : ''
+}
+
+function printReceipt() {
+  window.print()
 }
 </script>
 
@@ -88,7 +91,7 @@ function dateTime(value) {
 
       <DialogFooter>
         <Button variant="outline" @click="emit('update:open', false)">Close</Button>
-        <Button @click="window.print()">
+        <Button @click="printReceipt">
           <Printer class="size-4" />
           Print
         </Button>
