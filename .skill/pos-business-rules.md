@@ -27,6 +27,11 @@
 ## Cash management
 - Cash sessions and cash movements are recorded per branch/register.
 
+## Purchasing & stock transfer (M10)
+- Stock transfer moves stock between branches: reduce source + increase destination in one transaction (record StockMovement for both sides).
+- Purchase order: `pending → received`; receiving a PO does stock-in at its branch.
+- Suppliers are a prerequisite for purchase orders (`supplierId`).
+
 ## Permission keys (catalog)
 Grouped by `<module>.<action>`, e.g. `product.create`, `sale.refund`, `user.read`.
 Seed defines the full catalog; roles reference keys.

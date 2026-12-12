@@ -14,15 +14,26 @@ async function main() {
       select: { id: true },
     })
     const saleIds = sales.map((s) => s.id)
-
     if (saleIds.length) {
       await prisma.saleReturn.deleteMany({ where: { saleId: { in: saleIds } } })
       await prisma.sale.deleteMany({ where: { id: { in: saleIds } } })
     }
+
+    await prisma.purchaseOrder.deleteMany({
+      where: { items: { some: { productId: { in: productIds } } } },
+    })
+    await prisma.stockTransfer.deleteMany({
+      where: { items: { some: { productId: { in: productIds } } } },
+    })
     await prisma.product.deleteMany({ where: { id: { in: productIds } } })
   }
 
-  console.log('cleaned E2E products:', productIds.length)
+  await prisma.supplier.deleteMany({ where: { name: { startsWith: 'E2E' } } })
+  await prisma.branch.deleteMany({
+    where: { OR: [{ name: { startsWith: 'E2E' } }, { code: { startsWith: 'E2E' } }] },
+  })
+
+  console.log('cleaned E2E data (products:', productIds.length + ')')
 }
 
 main()

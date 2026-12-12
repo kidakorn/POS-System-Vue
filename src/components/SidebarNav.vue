@@ -6,6 +6,7 @@ import {
   Boxes,
   Building2,
   CircleUser,
+  ClipboardList,
   LayoutDashboard,
   Package,
   ReceiptText,
@@ -13,6 +14,7 @@ import {
   ShoppingCart,
   Store,
   Tags,
+  Truck,
   Users,
 } from '@lucide/vue'
 
@@ -29,6 +31,8 @@ const navItems = [
   { label: 'Categories', icon: Tags, to: '/categories', permission: 'category.read' },
   { label: 'Inventory', icon: Boxes, to: '/inventory', permission: 'inventory.read' },
   { label: 'Sales', icon: ReceiptText, to: '/sales', permission: 'sale.read' },
+  { label: 'Purchases', icon: ClipboardList, to: '/purchase-orders', permission: 'purchase.read' },
+  { label: 'Suppliers', icon: Truck, to: '/suppliers', permission: 'supplier.read' },
   { label: 'Customers', icon: Users, to: null },
   { label: 'Reports', icon: BarChart3, to: null },
   { label: 'Users', icon: CircleUser, to: '/users', permission: 'user.read' },

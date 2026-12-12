@@ -24,6 +24,9 @@ model Organization {
   paymentMethods PaymentMethod[]
   sales          Sale[]
   saleReturns    SaleReturn[]
+  suppliers      Supplier[]
+  purchaseOrders PurchaseOrder[]
+  stockTransfers StockTransfer[]
 }
 
 model Branch {
@@ -41,6 +44,9 @@ model Branch {
   inventories    Inventory[]
   stockMovements StockMovement[]
   sales          Sale[]
+  purchaseOrders PurchaseOrder[]
+  stockTransfersFrom StockTransfer[] @relation("StockTransferFrom")
+  stockTransfersTo   StockTransfer[] @relation("StockTransferTo")
 
   @@index([organizationId])
 }
@@ -61,6 +67,8 @@ model User {
   stockMovements StockMovement[]
   sales          Sale[]
   saleReturns    SaleReturn[]
+  purchaseOrders PurchaseOrder[]
+  stockTransfers StockTransfer[]
 
   @@index([organizationId])
 }
@@ -160,6 +168,8 @@ model Product {
   stockMovements StockMovement[]
   saleItems      SaleItem[]
   saleReturnItems SaleReturnItem[]
+  purchaseOrderItems PurchaseOrderItem[]
+  stockTransferItems StockTransferItem[]
 
   @@index([organizationId])
   @@index([categoryId])
@@ -315,5 +325,97 @@ model SaleReturnItem {
   product    Product    @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@index([returnId])
+  @@index([productId])
+}
+
+model Supplier {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  contactPerson  String?
+  phone          String?
+  email          String?
+  address        String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  purchaseOrders PurchaseOrder[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+}
+
+model PurchaseOrder {
+  id             String   @id @default(cuid())
+  organizationId String
+  supplierId     String
+  branchId       String
+  poNumber       String   @unique
+  status         String   @default("pending")
+  total          Decimal  @default(0) @db.Decimal(10, 2)
+  note           String?
+  createdById    String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  supplier     Supplier     @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  createdBy    User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  items        PurchaseOrderItem[]
+
+  @@index([organizationId])
+  @@index([supplierId])
+  @@index([branchId])
+}
+
+model PurchaseOrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  productId String
+  productName String
+  quantity  Int
+  costPrice Decimal  @db.Decimal(10, 2)
+
+  order   PurchaseOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model StockTransfer {
+  id             String   @id @default(cuid())
+  organizationId String
+  fromBranchId   String
+  toBranchId     String
+  note           String?
+  performedById  String
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  fromBranch   Branch       @relation("StockTransferFrom", fields: [fromBranchId], references: [id], onDelete: Restrict)
+  toBranch     Branch       @relation("StockTransferTo", fields: [toBranchId], references: [id], onDelete: Restrict)
+  performedBy  User         @relation(fields: [performedById], references: [id], onDelete: Restrict)
+  items        StockTransferItem[]
+
+  @@index([organizationId])
+  @@index([fromBranchId])
+  @@index([toBranchId])
+}
+
+model StockTransferItem {
+  id          String @id @default(cuid())
+  transferId  String
+  productId   String
+  productName String
+  quantity    Int
+
+  transfer StockTransfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  product  Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([transferId])
   @@index([productId])
 }

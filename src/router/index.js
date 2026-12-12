@@ -29,6 +29,18 @@ const routes = [
         meta: { title: 'Sales', permission: 'sale.read' },
       },
       {
+        path: 'suppliers',
+        name: 'suppliers',
+        component: () => import('@/pages/SuppliersPage.vue'),
+        meta: { title: 'Suppliers', permission: 'supplier.read' },
+      },
+      {
+        path: 'purchase-orders',
+        name: 'purchase-orders',
+        component: () => import('@/pages/PurchaseOrdersPage.vue'),
+        meta: { title: 'Purchase Orders', permission: 'purchase.read' },
+      },
+      {
         path: 'users',
         name: 'users',
         component: () => import('@/pages/UsersPage.vue'),

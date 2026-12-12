@@ -28,7 +28,7 @@
 | M07 POS Terminal | done |
 | M08 Checkout & Payments | done |
 | M09 Sales | done |
-| M10 Operations | pending |
+| M10 Operations | done |
 | M11 Reports & Dashboard | pending |
 | M12 Quality & Deployment | pending |
 
