@@ -34,7 +34,7 @@ const navItems = [
   { label: 'Purchases', icon: ClipboardList, to: '/purchase-orders', permission: 'purchase.read' },
   { label: 'Suppliers', icon: Truck, to: '/suppliers', permission: 'supplier.read' },
   { label: 'Customers', icon: Users, to: null },
-  { label: 'Reports', icon: BarChart3, to: null },
+  { label: 'Reports', icon: BarChart3, to: '/reports', permission: 'report.view' },
   { label: 'Users', icon: CircleUser, to: '/users', permission: 'user.read' },
   { label: 'Roles', icon: ShieldCheck, to: '/roles', permission: 'role.read' },
   { label: 'Branches', icon: Store, to: '/branches', permission: 'branch.read' },

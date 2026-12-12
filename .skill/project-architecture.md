@@ -29,7 +29,7 @@
 | M08 Checkout & Payments | done |
 | M09 Sales | done |
 | M10 Operations | done |
-| M11 Reports & Dashboard | pending |
+| M11 Reports & Dashboard | done |
 | M12 Quality & Deployment | pending |
 
 ## Multi-branch rule

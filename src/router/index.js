@@ -14,7 +14,7 @@ const routes = [
         path: '',
         name: 'dashboard',
         component: () => import('@/pages/DashboardPage.vue'),
-        meta: { title: 'Dashboard' },
+        meta: { title: 'Dashboard', permission: 'dashboard.view' },
       },
       {
         path: 'pos',
@@ -39,6 +39,12 @@ const routes = [
         name: 'purchase-orders',
         component: () => import('@/pages/PurchaseOrdersPage.vue'),
         meta: { title: 'Purchase Orders', permission: 'purchase.read' },
+      },
+      {
+        path: 'reports',
+        name: 'reports',
+        component: () => import('@/pages/ReportsPage.vue'),
+        meta: { title: 'Reports', permission: 'report.view' },
       },
       {
         path: 'users',
